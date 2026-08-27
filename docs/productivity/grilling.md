@@ -28,6 +28,8 @@ Inside a round every question arrives in a fixed shape: numbered and titled behi
 
 The other half of the design is the split between facts and decisions. Facts are the skill's own job: when a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, it dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to go and find out rather than asking you. It does not block on that; only the questions downstream of a running exploration wait. Decisions are yours, and it must wait for them. An agent running `grilling` that answers its own decisions has broken the skill, not interpreted it liberally. The session ends when the frontier is empty, and it will not act on what you agreed until you confirm you have reached a shared understanding.
 
+Asking for more context is not an answer, and it is not a reason to re-issue the round. The explanation belongs in the chat. The unanswered questions come back only after you have been able to read it. An explanation that lives only inside the next question body, or a line that promises to explain and then re-asks, does not count.
+
 The honest limit: the frontier is the agent's judgement, not a computed graph. It can put two questions in one round and only afterwards discover that one answer should have changed the other. There is no guard against that beyond telling it, which reopens the affected branch in the next round.
 
 ## What lives here and what lives in the wrappers
@@ -63,6 +65,9 @@ A confirmation gate exists precisely for this: the skill is not finished when th
 **It answered its own questions instead of asking me.**
 That is a bug in the run, not the intended behaviour, and it was the reason facts and decisions were separated in the skill's text. It shows up most when another skill runs `grilling` inside a resolve-this-ticket frame, where the surrounding task reads as licence to keep moving. The same constraint is why there is no async mode: people have asked for a variant that reads a GitHub issue and posts one consolidated decision memo, and that is a different skill, because a grilling session that nobody answers has produced the agent's opinion rather than yours.
 
+**I asked what a question meant, and it just asked the same questions again.**
+That is a bug in the run. Asking for context pauses the round: the explanation belongs in the chat, then the unanswered questions come back. If the next thing you see is the same round with no explanation you can read, say so and ask it to explain in the chat first. This shows up most when the round is delivered through a structured question UI and the briefing is stuffed into the next prompt instead of written as a message.
+
 **Can I cap the number of questions?**
 No, and a cap is deliberately out of scope. Some plans need three questions and some need fifty; a fixed ceiling either truncates the hard case or feels arbitrary on the easy one. Steering in plain language is the intended control: tell it to wrap up, or stop and accept the plan where it stands. If a session is running very long, the cause is usually that the scope was too big; break the work up and grill the pieces.
 
@@ -81,6 +86,7 @@ A real and unfixed rough edge, reported across [harnesses](https://www.aihero.de
 - Research running in the background does not stall the round; only the questions that depend on it wait.
 - It stops at the end and asks you to confirm the understanding is shared, instead of starting work.
 - Question count stays high while round count stays low.
+- If you ask what a question means, the explanation appears in the chat and the questions wait until after that.
 
 ## Where it fits
 

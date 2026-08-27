@@ -7,6 +7,8 @@ Interview the user relentlessly until you reach a shared understanding. Map this
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
+If the user asks for more context, explanation, or clarification before answering, pause the round. Write the explanation in the chat, then wait. Do not re-ask the unanswered questions in that same turn. An explanation that lives only inside the next question body, or a line that promises to explain and then re-asks, does not count: the user must be able to read the explanation before they see the questions again. After they have it, bring the unanswered questions back.
+
 Format a round like so:
 
 ```
